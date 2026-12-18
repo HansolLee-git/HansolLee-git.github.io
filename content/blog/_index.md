@@ -18,6 +18,8 @@ sections:
           - blog
         tags:
           - Category
+        kinds:
+          - section
 
     design:
       view: article-grid

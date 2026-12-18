@@ -1,6 +1,6 @@
 ---
-title: 'Tech'
-date: 2026-01-04
+title: 'PhD Life'
+date: 2026-01-03
 type: landing
 tags:
   - Category
@@ -14,13 +14,13 @@ design:
 sections:
   - block: collection
     content:
-      title: Tech
+      title: PhD Life
       text: 
       filters:
         folders:
-          - blog/1.Tech
+          - blog
         tags:
-          - Tech
+          - PhD_life
     design:
       view: card
       fill_image: false
