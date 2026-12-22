@@ -1,0 +1,25 @@
+{{/*
+  pdf: embed a PDF (lecture slides, handouts, notes) with open / download buttons.
+
+  Usage:
+    {{< pdf "slides.pdf" >}}                              PDF next to the post (page bundle)
+    {{< pdf src="/uploads/notes.pdf" title="Notes" >}}   PDF in static/uploads/
+    {{< pdf src="slides.pdf" page="3" height="600px" >}}
+    {{< pdf src="slides.pdf" collapsed="true" >}}         viewer starts folded
+
+  Parameters
+    src        file name in the page bundle, a path under static/, or a full URL (required)
+    title      label shown above the viewer (default: file name)
+    page       page to open at (default 1)
+    height     viewer height (default min(80vh, 820px))
+    collapsed  "true" to start folded (handy for a long page with several PDFs)
+*/}}
+{{- partial "components/pdf-viewer.html" (dict
+    "page" .Page
+    "src" (.Get "src" | default (.Get 0))
+    "title" (.Get "title")
+    "start" (.Get "page")
+    "height" (.Get "height")
+    "collapsed" (eq (.Get "collapsed") "true")
+    "position" .Position
+) -}}

@@ -1,0 +1,79 @@
+{{/*
+  Overrides the theme's docs layout (used by everything under /courses/) with a
+  layout tuned for long lecture notes. Front matter it understands, on top of the theme's:
+
+    pdf: slides.pdf          PDF shown in a viewer at the top, plus a Download button
+    pdf_collapsed: true      start that viewer folded (default false)
+    materials:               extra buttons under the title
+      - name: Handout
+        url: handout.pdf     file in the page's folder, a /static path, or a full URL
+      - name: Code
+        url: https://github.com/...
+    number_sections: true    number the ## / ### headings (1, 1.1, ...) and the table of contents
+    wide: true               use a wider text column (for big tables or figures)
+*/}}
+{{- $is_lecture := and .IsPage (not .Params.landing) -}}
+<div class="mx-auto flex max-w-screen-xl">
+  {{ partial "components/sidebar.html" (dict "context" . "no_sidebar" false) }}
+  {{ partial "components/toc.html" . }}
+  <article class="flex w-full min-w-0 min-h-[calc(100vh-var(--navbar-height))] justify-center break-words pb-8 pr-[calc(env(safe-area-inset-right)-1.5rem)]">
+    <main class="lecture w-full min-w-0 px-6 pt-4 md:px-12{{ if .Params.number_sections }} lecture-numbered{{ end }}{{ if .Params.wide }} lecture-wide{{ end }}">
+      {{ if (.Params.show_breadcrumb | default true) }}
+      <div class="mb-4 print:hidden">
+        {{ partial "components/breadcrumb.html" . }}
+      </div>
+      {{ end }}
+
+      <div class="content" data-pagefind-body data-pagefind-meta="title:{{ .Title }}">
+        <header class="lecture-header">
+          <h1 class="lecture-title">{{ .Title }}</h1>
+          {{ if $is_lecture }}
+          <div class="lecture-meta">
+            {{- with .Date }}{{ if not $.Params.hide_date }}<span>{{ . | time.Format (site.Params.hugoblox.locale.date_format | default ":date_long") }}</span>{{ end }}{{ end -}}
+            {{- if ne .Params.reading_time false }}<span>{{ .ReadingTime }} {{ i18n "minute_read" }}</span>{{ end -}}
+          </div>
+          {{ end }}
+          {{ with .Params.summary }}<p class="lecture-lead">{{ . | markdownify }}</p>{{ end }}
+
+          {{/* Materials: front-matter pdf + materials list */}}
+          {{ $items := slice }}
+          {{ with .Params.pdf }}{{ $items = $items | append (dict "name" "PDF" "url" . "download" true) }}{{ end }}
+          {{ range .Params.materials }}{{ $items = $items | append . }}{{ end }}
+          {{ with $items }}
+          <div class="lecture-materials not-prose print:hidden">
+            {{ range . }}
+              {{ $url := .url }}
+              {{ with $.Resources.Get .url }}{{ $url = .RelPermalink }}{{ else }}{{ if not (hasPrefix .url "http") }}{{ $url = .url | relURL }}{{ end }}{{ end }}
+              {{ $icon := cond (or (hasSuffix (lower .url) ".pdf") .download) "document-text" "link" }}
+              <a class="lecture-material" href="{{ $url }}" {{ if .download }}download{{ else }}target="_blank" rel="noopener"{{ end }}>
+                {{- partial "functions/get_icon" (dict "name" (.icon | default $icon) "attributes" "class=\"h-4 w-4\"") -}}
+                <span>{{ .name }}</span>
+              </a>
+            {{ end }}
+          </div>
+          {{ end }}
+        </header>
+
+        {{ with .Params.pdf }}
+          {{ partial "components/pdf-viewer.html" (dict "page" $ "src" . "title" (printf "%s — slides" $.LinkTitle) "collapsed" ($.Params.pdf_collapsed | default false)) }}
+        {{ end }}
+
+        <div class="lecture-body prose prose-slate lg:prose-lg dark:prose-invert">
+          {{ .Content }}
+        </div>
+
+        <span data-pagefind-filter="type" style="display:none;">docs</span>
+        {{ with .Params.categories }}
+            <span data-pagefind-filter="category" style="display:none;">{{ index . 0 }}</span>
+        {{ end }}
+      </div>
+
+      <div class="lecture-footer prose prose-slate dark:prose-invert print:hidden">
+        {{ partial "components/last-edited.html" . }}
+        {{ .Scratch.Set "invert_pager" true }}
+        {{ partial "components/next-in-series.html" . }}
+        {{ partial "comments.html" . }}
+      </div>
+    </main>
+  </article>
+</div>
