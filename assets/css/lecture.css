@@ -1,0 +1,104 @@
+/* Long-form lecture notes (courses) + PDF viewer. Loaded by layouts/_partials/hooks/head-end/lecture.html */
+
+/* ---------- Text column ---------- */
+.lecture { max-width: 50rem; }
+.lecture.lecture-wide { max-width: 64rem; }
+.lecture .lecture-body { max-width: none; }
+.lecture .lecture-body > :first-child { margin-top: 0; }
+
+.lecture-header { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgb(226 232 240); }
+.dark .lecture-header { border-color: rgb(51 65 85); }
+.lecture-title { font-size: 2.25rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; margin: 0.25rem 0 0.75rem; }
+.lecture-meta { display: flex; flex-wrap: wrap; gap: 0 0.5rem; font-size: 0.875rem; color: rgb(100 116 139); }
+.lecture-meta > span + span::before { content: "·"; margin-right: 0.5rem; }
+.lecture-lead { margin: 0.75rem 0 0; font-size: 1.125rem; line-height: 1.6; color: rgb(71 85 105); }
+.dark .lecture-meta, .dark .lecture-lead { color: rgb(148 163 184); }
+
+.lecture-materials { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+.lecture-material {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.35rem 0.8rem; border-radius: 9999px; font-size: 0.875rem; font-weight: 500;
+  border: 1px solid rgb(203 213 225); color: rgb(51 65 85); text-decoration: none;
+  transition: background-color .15s, border-color .15s;
+}
+.lecture-material:hover { background: rgb(241 245 249); border-color: rgb(148 163 184); }
+.dark .lecture-material { border-color: rgb(71 85 105); color: rgb(226 232 240); }
+.dark .lecture-material:hover { background: rgb(30 41 59); }
+
+/* Long pages: room to breathe between sections, anchor jumps clear the navbar */
+.lecture-body h2 { margin-top: 2.75em; padding-top: 0.5em; border-top: 1px solid rgb(226 232 240); }
+.dark .lecture-body h2 { border-color: rgb(51 65 85); }
+.lecture-body h2:first-child { border-top: 0; padding-top: 0; }
+.lecture-body :is(h2, h3, h4) { scroll-margin-top: calc(var(--navbar-height, 4rem) + 1rem); }
+
+/* Equations and tables scroll sideways instead of breaking the layout */
+.lecture-body .katex-display, .lecture-body mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+.lecture-body table { display: block; overflow-x: auto; }
+.lecture-body figure figcaption { text-align: center; }
+
+/* ---------- Section numbering (number_sections: true) ---------- */
+.lecture-numbered .lecture-body { counter-reset: h2; }
+.lecture-numbered .lecture-body h2 { counter-increment: h2; counter-reset: h3; }
+.lecture-numbered .lecture-body h3 { counter-increment: h3; }
+.lecture-numbered .lecture-body h2::before { content: counter(h2) ".\00a0\00a0"; color: rgb(100 116 139); }
+.lecture-numbered .lecture-body h3::before { content: counter(h2) "." counter(h3) "\00a0\00a0"; color: rgb(100 116 139); }
+
+/* same numbers in the right-hand table of contents */
+:has(> article .lecture-numbered) > .hb-toc ul { counter-reset: t2 t3; }
+:has(> article .lecture-numbered) > .hb-toc li:has(> a.font-semibold) { counter-increment: t2; counter-set: t3 0; }
+:has(> article .lecture-numbered) > .hb-toc li:has(> a.pl-4) { counter-increment: t3; }
+:has(> article .lecture-numbered) > .hb-toc a.font-semibold::before { content: counter(t2) ". "; }
+:has(> article .lecture-numbered) > .hb-toc a.pl-4::before { content: counter(t2) "." counter(t3) " "; }
+
+/* TOC: highlight the section being read */
+.hb-toc a.is-active { color: rgb(15 23 42) !important; font-weight: 600; }
+.dark .hb-toc a.is-active { color: rgb(241 245 249) !important; }
+
+.lecture-footer { max-width: none; margin-top: 3rem; }
+
+/* ---------- PDF viewer ---------- */
+.hb-pdf { margin: 1.75rem 0; border: 1px solid rgb(226 232 240); border-radius: 0.75rem; overflow: hidden; background: rgb(248 250 252); }
+.dark .hb-pdf { border-color: rgb(51 65 85); background: rgb(15 23 42); }
+.hb-pdf-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.9rem; font-size: 0.875rem; }
+.hb-pdf-title { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; min-width: 0; }
+.hb-pdf-title > span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-pdf-icon { width: 1.1rem; height: 1.1rem; flex-shrink: 0; color: rgb(220 38 38); }
+.hb-pdf-size { font-weight: 400; color: rgb(100 116 139); }
+.hb-pdf-actions { display: inline-flex; gap: 0.4rem; }
+.hb-pdf-btn {
+  padding: 0.25rem 0.7rem; border-radius: 0.4rem; border: 1px solid rgb(203 213 225); background: white;
+  font-size: 0.8125rem; font-weight: 500; color: rgb(51 65 85); text-decoration: none; cursor: pointer;
+}
+.hb-pdf-btn:hover { background: rgb(241 245 249); }
+.hb-pdf-btn-primary { background: rgb(15 23 42); border-color: rgb(15 23 42); color: white; }
+.hb-pdf-btn-primary:hover { background: rgb(51 65 85); }
+.dark .hb-pdf-btn { background: rgb(30 41 59); border-color: rgb(71 85 105); color: rgb(226 232 240); }
+.dark .hb-pdf-btn-primary { background: rgb(226 232 240); color: rgb(15 23 42); }
+.hb-pdf-frame { border-top: 1px solid rgb(226 232 240); min-height: 320px; }
+.dark .hb-pdf-frame { border-color: rgb(51 65 85); }
+.hb-pdf-frame[hidden] { display: none; }
+.hb-pdf-frame iframe { display: block; width: 100%; height: 100%; border: 0; background: rgb(82 86 89); }
+.hb-pdf-fallback { display: none; margin: 0; padding: 0.75rem 0.9rem; font-size: 0.875rem; border-top: 1px solid rgb(226 232 240); }
+/* phones and tablets rarely render PDFs inline: show a link instead of an empty box */
+@media (pointer: coarse) and (max-width: 1024px) {
+  .hb-pdf-frame, .hb-pdf-toggle { display: none !important; }
+  .hb-pdf-fallback { display: block; }
+}
+
+/* ---------- Reading progress + back to top ---------- */
+.reading-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 60; background: rgb(var(--color-primary-500, 59 130 246)); transition: width .1s linear; }
+.back-to-top {
+  position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 50; width: 2.75rem; height: 2.75rem; border-radius: 9999px;
+  display: grid; place-items: center; border: 1px solid rgb(203 213 225); background: white; color: rgb(51 65 85);
+  box-shadow: 0 4px 12px rgb(0 0 0 / .12); opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s, transform .2s;
+}
+.back-to-top.is-visible { opacity: 1; pointer-events: auto; transform: none; }
+.dark .back-to-top { background: rgb(30 41 59); border-color: rgb(71 85 105); color: rgb(226 232 240); }
+
+/* ---------- Print / Save as PDF: just the notes ---------- */
+@media print {
+  .reading-progress, .back-to-top, .hb-pdf, .hb-sidebar-container, .hb-toc, header.sticky, nav.hb-navbar, footer { display: none !important; }
+  .lecture { max-width: none; padding: 0; }
+  .lecture-body h2 { break-after: avoid; }
+  .lecture-body :is(pre, table, figure, .katex-display) { break-inside: avoid; }
+}

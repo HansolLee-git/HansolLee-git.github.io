@@ -1,0 +1,47 @@
+{{/* Reading progress bar, back-to-top button, active TOC entry and PDF Show/Hide, on long single pages. */}}
+{{- if and .IsPage (or (eq .Type "docs") (eq .Section "blog")) -}}
+<div class="reading-progress print:hidden" aria-hidden="true"></div>
+<button type="button" class="back-to-top print:hidden" aria-label="Back to top">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+</button>
+<script>
+(() => {
+  const bar = document.querySelector('.reading-progress');
+  const top = document.querySelector('.back-to-top');
+  const onScroll = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    top.classList.toggle('is-visible', h.scrollTop > 800);
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  top.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // Highlight the TOC entry for the section on screen
+  const links = [...document.querySelectorAll('.hb-toc a[href^="#"]')];
+  const byId = new Map(links.map(a => [decodeURIComponent(a.getAttribute('href').slice(1)), a]));
+  const heads = [...byId.keys()].map(id => document.getElementById(id)).filter(Boolean);
+  if (heads.length) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(a => a.classList.remove('is-active'));
+          byId.get(e.target.id)?.classList.add('is-active');
+        }
+      });
+    }, { rootMargin: '0px 0px -70% 0px' });
+    heads.forEach(h => io.observe(h));
+  }
+})();
+</script>
+{{- end -}}
+{{/* PDF viewer Show/Hide (any page that uses the pdf shortcode) */}}
+<script>
+document.querySelectorAll('.hb-pdf-toggle').forEach(btn => btn.addEventListener('click', () => {
+  const frame = btn.closest('.hb-pdf').querySelector('.hb-pdf-frame');
+  frame.hidden = !frame.hidden;
+  btn.textContent = frame.hidden ? 'Show' : 'Hide';
+  btn.setAttribute('aria-expanded', String(!frame.hidden));
+}));
+</script>

@@ -1,0 +1,24 @@
+{{/*
+  topic-list: renders the child topics of the current course (or topic folder) as cards,
+  ordered by `weight`, so new topic files show up without editing the index page.
+
+  Usage in a course _index.md:  {{< topic-list >}}
+  Optional: cols="2" (default 2)
+*/}}
+{{- $cols := .Get "cols" | default "2" -}}
+{{- $page := .Page -}}
+{{- $children := union $page.RegularPages $page.Sections -}}
+<div class="hb-cards mt-4 grid gap-4 not-prose" style="--hb-cols: {{ $cols }};">
+  {{- range $children.ByWeight }}
+    <a class="hb-card group" href="{{ .RelPermalink }}">
+      <span class="hb-card-title pt-4 px-4">
+        {{- partial "functions/get_icon" (dict "name" (cond .IsSection "folder" "document-text") "attributes" "style=\"height: 1em; width: 1em;\"") -}}
+        {{- .LinkTitle -}}
+      </span>
+      <div class="hb-card-subtitle">
+        {{- with .Params.summary }}{{ . | markdownify }}{{ else }}{{ .Summary | plainify | truncate 120 }}{{ end -}}
+        {{- if .IsSection }} <span class="opacity-70">· {{ len .RegularPages }} lectures</span>{{ end -}}
+      </div>
+    </a>
+  {{- end }}
+</div>

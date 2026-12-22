@@ -1,0 +1,4 @@
+{{- with resources.Get "css/lecture.css" -}}
+  {{- $css := cond hugo.IsDevelopment . (. | minify | fingerprint) -}}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+{{- end -}}

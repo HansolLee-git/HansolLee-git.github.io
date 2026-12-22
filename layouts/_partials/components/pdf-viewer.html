@@ -1,0 +1,45 @@
+{{/* PDF viewer used by the pdf shortcode and the lecture layout. See _shortcodes/pdf.html. */}}
+{{- $src := .src -}}
+{{- if not $src }}{{ errorf "pdf: missing src at %s" .position }}{{ end -}}
+
+{{- $url := $src -}}
+{{- $size := "" -}}
+{{- with .page.Resources.Get $src -}}
+  {{- $url = .RelPermalink -}}
+  {{- $size = .Content | len -}}
+{{- else -}}
+  {{- with resources.Get $src -}}
+    {{- $url = .RelPermalink -}}
+    {{- $size = .Content | len -}}
+  {{- else -}}
+    {{- if not (or (hasPrefix $src "/") (hasPrefix $src "http")) -}}
+      {{- errorf "pdf: %q not found next to %s (put the PDF in the post's folder, or use a /uploads/... path)" $src .page.File.Path -}}
+    {{- end -}}
+    {{- $url = $src | relURL -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $name := path.Base $src -}}
+{{- $title := .title | default $name -}}
+{{- $page := .start | default "1" -}}
+{{- $height := .height | default "min(80vh, 820px)" -}}
+{{- $collapsed := .collapsed | default false -}}
+
+<figure class="hb-pdf not-prose" data-collapsed="{{ $collapsed }}">
+  <div class="hb-pdf-bar">
+    <span class="hb-pdf-title">
+      {{- partial "functions/get_icon" (dict "name" "document-text" "attributes" "class=\"hb-pdf-icon\"") -}}
+      <span>{{ $title }}</span>
+      {{- with $size }}<span class="hb-pdf-size">{{ if ge . 1048576 }}{{ printf "%.1f MB" (div (float .) 1048576) }}{{ else }}{{ printf "%.0f KB" (math.Ceil (div (float .) 1024)) }}{{ end }}</span>{{ end -}}
+    </span>
+    <span class="hb-pdf-actions">
+      <button type="button" class="hb-pdf-btn hb-pdf-toggle" aria-expanded="{{ not $collapsed }}">{{ if $collapsed }}Show{{ else }}Hide{{ end }}</button>
+      <a class="hb-pdf-btn" href="{{ $url }}#page={{ $page }}" target="_blank" rel="noopener">Open</a>
+      <a class="hb-pdf-btn hb-pdf-btn-primary" href="{{ $url }}" download="{{ $name }}">Download</a>
+    </span>
+  </div>
+  <div class="hb-pdf-frame" style="height: {{ $height }};"{{ if $collapsed }} hidden{{ end }}>
+    <iframe src="{{ $url }}#page={{ $page }}&view=FitH" title="{{ $title }}" loading="lazy"></iframe>
+  </div>
+  <p class="hb-pdf-fallback">Your browser can't show the PDF here. <a href="{{ $url }}" target="_blank" rel="noopener">Open {{ $name }}</a></p>
+</figure>
