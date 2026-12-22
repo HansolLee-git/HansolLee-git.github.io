@@ -35,6 +35,9 @@
 .lecture-body .katex-display, .lecture-body mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
 .lecture-body table { display: block; overflow-x: auto; }
 .lecture-body figure figcaption { text-align: center; }
+/* line-art SVGs (schematics drawn in black) stay readable in dark mode */
+.dark .lecture-body img[src$=".svg"] { filter: invert(1) hue-rotate(180deg); }
+.lecture-body img[src$=".svg"] { margin-left: auto; margin-right: auto; max-height: 26rem; width: auto; }
 
 /* ---------- Section numbering (number_sections: true) ---------- */
 .lecture-numbered .lecture-body { counter-reset: h2; }

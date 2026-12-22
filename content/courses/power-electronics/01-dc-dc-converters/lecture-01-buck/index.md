@@ -23,7 +23,11 @@ number_sections: true      # 1, 1.1, ... on headings and in the table of content
 
 ## Circuit and switching states
 
-The buck converter steps a DC voltage down. A switch (MOSFET) and a diode alternate between two states every switching period $T_s$:
+The buck converter steps a DC voltage down. A switch (MOSFET) and a diode alternate between two states every switching period $T_s$.
+
+![Buck converter: MOSFET switch (gate signal q), diode, inductor L, output capacitor C and load R](buck.svg "Buck converter. The switch and diode form a switching power pole; node A swings between $V_{in}$ and 0.")
+
+The two states are:
 
 - **State 1** ($0 < t < DT_s$): the switch is on, the inductor sees $V_{in} - V_{out}$.
 - **State 2** ($DT_s < t < T_s$): the switch is off, the diode conducts, the inductor sees $-V_{out}$.
